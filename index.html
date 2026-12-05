@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เช็คชื่อขึ้นสแตนด์</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #fdf8fa;
+      --surface: #ffffff;
+      --surface-soft: #fff5f8;
+      --ink-main: #3f2a33;
+      --ink-muted: #8c6d7a;
+      --pink-primary: #e879a8;
+      --pink-deep: #cf5689;
+      --pink-border: #f5d8e4;
+
+      --normal-bg: #f1fbf5;
+      --normal-border: #bce8cf;
+      --normal-text: #257a4b;
+
+      --skip-bg: #fff1f3;
+      --skip-border: #f9c2cb;
+      --skip-text: #c92a42;
+
+      --leave-bg: #fff9eb;
+      --leave-border: #fae2a5;
+      --leave-text: #9c6b08;
+
+      --late-bg: #fff4ec;
+      --late-border: #fbd0b3;
+      --late-text: #c25113;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans Thai', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      margin: 0;
+      padding: 20px 16px 115px 16px;
+      color: var(--ink-main);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--pink-border);
+      border-radius: 20px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(232, 121, 168, 0.07);
+    }
+
+    .header-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--pink-deep);
+      background: var(--surface-soft);
+      border: 1px solid var(--pink-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .header h2 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .header p {
+      margin: 4px 0 0 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--pink-border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(232, 121, 168, 0.05);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) auto;
+      gap: 8px;
+    }
+
+    .room-btn {
+      padding: 12px 10px;
+      border: 1px solid var(--pink-border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--ink-main);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .room-btn.active {
+      background: var(--pink-primary);
+      border-color: var(--pink-primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(232, 121, 168, 0.28);
+    }
+
+    input[type="date"],
+    input[type="text"] {
+      padding: 10px 12px;
+      border: 1px solid var(--pink-border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink-main);
+      font-size: 0.92rem;
+      font-weight: 500;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--pink-primary);
+    }
+
+    .section-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .period-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+
+    .period-btn {
+      padding: 10px 0;
+      border: 1px solid var(--pink-border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--ink-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .period-btn.active {
+      background: var(--pink-primary);
+      border-color: var(--pink-primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(232, 121, 168, 0.25);
+    }
+
+    .staff-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .staff-row input {
+      flex: 1;
+    }
+
+    .verify-btn {
+      padding: 10px 16px;
+      border: 1px solid var(--pink-primary);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--pink-deep);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .verify-btn:hover {
+      background: var(--pink-primary);
+      color: #ffffff;
+    }
+
+    .staff-status {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .staff-status.ok {
+      color: var(--normal-text);
+    }
+
+    .staff-status.err {
+      color: var(--skip-text);
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0 10px 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .mini-summary {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .summary-pill {
+      background: var(--surface);
+      border: 1px solid var(--pink-border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .summary-pill .num {
+      display: block;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .summary-pill .label {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .pill-normal .num { color: var(--normal-text); }
+    .pill-skip .num { color: var(--skip-text); }
+    .pill-leave .num { color: var(--leave-text); }
+    .pill-late .num { color: var(--late-text); }
+
+    .student-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .student-list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .student-card {
+      background-color: var(--normal-bg);
+      border: 1px solid var(--normal-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      transition: all 0.18s ease;
+      box-shadow: 0 2px 8px rgba(37, 122, 75, 0.04);
+    }
+
+    .student-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .student-name {
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--ink-main);
+    }
+
+    .status-badge {
+      flex-shrink: 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: var(--normal-border);
+      color: var(--normal-text);
+    }
+
+    .card-โดด {
+      background-color: var(--skip-bg);
+      border-color: var(--skip-border);
+    }
+    .card-โดด .status-badge {
+      background-color: var(--skip-text);
+      color: #ffffff;
+    }
+
+    .card-ลา {
+      background-color: var(--leave-bg);
+      border-color: var(--leave-border);
+    }
+    .card-ลา .status-badge {
+      background-color: var(--leave-text);
+      color: #ffffff;
+    }
+
+    .card-มาสาย {
+      background-color: var(--late-bg);
+      border-color: var(--late-border);
+    }
+    .card-มาสาย .status-badge {
+      background-color: var(--late-text);
+      color: #ffffff;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .status-btn {
+      padding: 9px 0;
+      border: 1px solid rgba(63, 42, 51, 0.12);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink-main);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .status-btn.selected-โดด {
+      background: var(--skip-text);
+      border-color: var(--skip-text);
+      color: #ffffff;
+    }
+
+    .status-btn.selected-ลา {
+      background: var(--leave-text);
+      border-color: var(--leave-text);
+      color: #ffffff;
+    }
+
+    .status-btn.selected-มาสาย {
+      background: var(--late-text);
+      border-color: var(--late-text);
+      color: #ffffff;
+    }
+
+    .save-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--pink-border);
+      padding: 12px 16px;
+      z-index: 20;
+    }
+
+    .save-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px 20px;
+      background: var(--pink-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(232, 121, 168, 0.32);
+    }
+
+    .submit-btn:hover {
+      background: var(--pink-deep);
+    }
+
+    .submit-btn:disabled {
+      background: #e2c6d2;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+      .controls {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      input[type="date"] {
+        grid-column: span 3;
+        width: 100%;
+      }
+      .period-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="header-tag">STAND ATTENDANCE · PERIOD 1–8</span>
+      <h2>เช็คชื่อขึ้นสแตนด์</h2>
+      <p>ค่าเริ่มต้นคือสีเขียว "มาปกติ" — เลือกห้อง 1/10, 1/13 หรือ 4/1 เลือกคาบ กรอกรหัสพี่คนเช็ค แล้วกดบันทึก</p>
+    </div>
+
+    <div class="card-panel">
+      <div class="controls">
+        <button type="button" id="btn-1-10" class="room-btn active" onclick="selectRoom('1/10')">1/10</button>
+        <button type="button" id="btn-1-13" class="room-btn" onclick="selectRoom('1/13')">1/13</button>
+        <button type="button" id="btn-4-1" class="room-btn" onclick="selectRoom('4/1')">4/1</button>
+        <input type="date" id="checkDate">
+      </div>
+
+      <div style="margin-top: 14px;">
+        <span class="section-label">เลือกคาบที่เช็คชื่อ (คาบ 1 - 8)</span>
+        <div class="period-grid" id="periodGrid"></div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <span class="section-label">รหัสพี่คนเช็คชื่อ (จำเป็นก่อนบันทึกลงชีท)</span>
+        <div class="staff-row">
+          <input type="text" id="staffCodeInput" placeholder="กรอกรหัสพี่ เช่น 31740" oninput="handleStaffTyping()">
+          <button type="button" class="verify-btn" onclick="checkStaff()">ตรวจสอบรหัส</button>
+        </div>
+        <div id="staffStatus" class="staff-status">ยังไม่ได้ยืนยันรหัสพี่คนเช็ค</div>
+      </div>
+    </div>
+
+    <div class="section-header-row">
+      <h3 class="section-title" id="listSectionTitle">เช็คชื่อห้อง 1/10</h3>
+      <span class="mini-summary" id="listSectionSub">ทั้งหมด 44 คน</span>
+    </div>
+
+    <div class="summary-bar">
+      <div class="summary-pill pill-normal">
+        <span class="num" id="count-normal">0</span>
+        <span class="label">มาปกติ</span>
+      </div>
+      <div class="summary-pill pill-skip">
+        <span class="num" id="count-skip">0</span>
+        <span class="label">โดด</span>
+      </div>
+      <div class="summary-pill pill-leave">
+        <span class="num" id="count-leave">0</span>
+        <span class="label">ลา</span>
+      </div>
+      <div class="summary-pill pill-late">
+        <span class="num" id="count-late">0</span>
+        <span class="label">มาสาย</span>
+      </div>
+    </div>
+
+    <div id="studentList" class="student-list"></div>
+  </div>
+
+  <div class="save-bar" id="saveBar" style="display:none;">
+    <div class="save-inner">
+      <button type="button" id="saveBtn" class="submit-btn" onclick="submitData()">ยืนยันรหัสและบันทึกข้อมูลลงชีท</button>
+    </div>
+  </div>
+
+  <script>
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw7qO2eeOqVqm6DqMvl5sKbBLtNRVTVCNxhoqNJWl-VXxiILiWgIigyFaGTHrWLHLer/exec';
+
+    let currentRoom = '1/10';
+    let currentPeriod = 1;
+    let studentData = [];
+    let verifiedStaffName = '';
+
+    const staffMap = {
+      "31740": "นายจิระวัฒน์ ทศกร",
+      "32276": "นายติณณ์ เกื้อหนองขุ่น",
+      "32244": "นายตุลธร เพชรสุทธิ์",
+      "32037": "นายทีปกร เนินแสง",
+      "31743": "นายธนพล พลาโส",
+      "32247": "นายธนพล มนตรีโพธิ์",
+      "32249": "เด็กชายนรากานต์ มาศรักษา",
+      "33581": "นายนวพล ศิริสุวิชา",
+      "31784": "นายบุญญ์บริบูรณ์ พลวี",
+      "31785": "นายปรัชญา ชินทะวัน",
+      "31786": "นายเป็นหนึ่ง ชลสาร",
+      "31745": "นายพชรพล กุมผัน",
+      "31789": "นายภณวัจน์ ซอยรัมย์",
+      "31790": "นายภาสวีส์ พลเยี่ยม",
+      "31753": "นายภูสิทธิ์ ตรีโอษฐ์",
+      "31793": "นายวรัญญู ทองวงษ์",
+      "31794": "นายศักรินทร์ วรรณสุทธิ์",
+      "31796": "นายสิรวิทย์ ประดับพันธ์",
+      "31797": "นายอาณาวิน ศรีอำพล",
+      "31877": "นายเอกวิทย์ อยู่ไพร",
+      "31839": "นางสาวกนกวรรณ เมืองพิน",
+      "31798": "นางสาวกนอร มีชัย",
+      "33608": "นางสาวจิดาภา คำแดงไสย",
+      "31760": "นางสาวจีรนันท์ แวงวรรณ",
+      "33615": "นางสาวชลดา บุตรพรม",
+      "31765": "นางสาวณิชานันท์ แวงวรรณ",
+      "33624": "นางสาวธารารัตน์ จูนิพัทธ์",
+      "33625": "นางสาวธิดาวรรณ ฤทธิขันธ์",
+      "31769": "นางสาวปภัสรา แสงกล้า",
+      "31770": "นางสาวปภากานต์ นพคุณ",
+      "31851": "นางสาวพิมพ์ชนก ชายสวัสดิ์",
+      "32145": "นางสาวภคพร พิมพ์หอม",
+      "32186": "นางสาวภัทรวดี ทับบุญ",
+      "31816": "นางสาววรัญญา น้อยศรี",
+      "31856": "นางสาววริศรา ปรีชาเจริญกิจ",
+      "33650": "นางสาวศิริวดี โชติแสง",
+      "31820": "นางสาวสิริวรรณ ดาวงศ์กลาง",
+      "33655": "นางสาวสุพิชญา นุ่นนาแซง",
+      "31861": "นางสาวอภิญญา แสงรีย์",
+      "31778": "นางสาวอุมารินทร์ พลเยี่ยม"
+    };
+
+    const presetRoom1_10 = [
+      { no: 1, name: 'เด็กชายกฤติพงศ์ แน่นวงษ์' },
+      { no: 2, name: 'เด็กชายณัฏฐ์สกนธ์ พลเยี่ยม' },
+      { no: 3, name: 'เด็กชายณัฐพล รุ่งโรจน์' },
+      { no: 4, name: 'เด็กชายธนกฤต แสนบุตดา' },
+      { no: 5, name: 'เด็กชายธนภัทร แสงทอง' },
+      { no: 6, name: 'เด็กชายธีระศักดิ์ พลเยี่ยม' },
+      { no: 7, name: 'เด็กชายบวรวิชญ์ พิณเนียม' },
+      { no: 8, name: 'เด็กชายปิติ นะวะบุตร' },
+      { no: 9, name: 'เด็กชายปิยะวัฒน์ ประดับสินธุ์' },
+      { no: 10, name: 'เด็กชายปุณณกรณ์ รักดี' },
+      { no: 11, name: 'เด็กชายพงศ์สวัสดิ์ ประเสริฐสังข์' },
+      { no: 12, name: 'เด็กชายพลกฤต ศรีสุลัย' },
+      { no: 13, name: 'เด็กชายพสิษฐ์ โนนชัยยา' },
+      { no: 14, name: 'เด็กชายเฟื่องเดช อุปัชฌาย์' },
+      { no: 15, name: 'เด็กชายภาคิน บุตรพรม' },
+      { no: 16, name: 'เด็กชายโกติภัทร ภัทรพัฒนศิริกุล' },
+      { no: 17, name: 'เด็กชายวุฒิภัทร ภูมิสองชั้น' },
+      { no: 18, name: 'เด็กชายสุทธิภัทร พืชสิงห์' },
+      { no: 19, name: 'เด็กชายอภินันท์ วระราช' },
+      { no: 20, name: 'เด็กหญิงกนกทิพย์ จรบูรมย์' },
+      { no: 21, name: 'เด็กหญิงกนกพัฒน์ คำแดงไสย์' },
+      { no: 22, name: 'เด็กหญิงกัญญาณัฐ ไชยยันโต' },
+      { no: 23, name: 'เด็กหญิงกัญญาภัค คำคง' },
+      { no: 24, name: 'เด็กหญิงกัญญาภัทร บุตรพรม' },
+      { no: 25, name: 'เด็กหญิงเกษร แสงจันทร์' },
+      { no: 26, name: 'เด็กหญิงจิราภา คำแดงไสย์' },
+      { no: 27, name: 'เด็กหญิงณัฏฐธิดา ภูมิพันธ์' },
+      { no: 28, name: 'เด็กหญิงณัฐธิดา นามเมือง' },
+      { no: 29, name: 'เด็กหญิงณัทรภัทร พิมพรม' },
+      { no: 30, name: 'เด็กหญิงณิชาพร คงอยู่เย็น' },
+      { no: 31, name: 'เด็กหญิงธัญลักษณ์ ศรีจวง' },
+      { no: 32, name: 'เด็กหญิงธิชานันท์ เรืองชนะ' },
+      { no: 33, name: 'เด็กหญิงพัณณิตา กมลสาร' },
+      { no: 34, name: 'เด็กหญิงพิมพ์พิกา สมละออ' },
+      { no: 35, name: 'เด็กหญิงพิมพ์มาดา กาสา' },
+      { no: 36, name: 'เด็กหญิงฟ้าลัดดา โพธิ์เบี้ยศรี' },
+      { no: 37, name: 'เด็กหญิงฟ้าใส พลเยี่ยม' },
+      { no: 38, name: 'เด็กหญิงภีรดา สงวนรัตน์' },
+      { no: 39, name: 'เด็กหญิงวรินทร ภักดีโชติ' },
+      { no: 40, name: 'เด็กหญิงวิลัยดา ศรีลิมปนนท์' },
+      { no: 41, name: 'เด็กชายภูมิพันธ์ ชัยชนะ' },
+      { no: 42, name: 'เด็กชายรพีพัฒนศักดิ์ เสาเวียง' },
+      { no: 43, name: 'เด็กชายรัชชานนท์ อาษาศึก' },
+      { no: 44, name: 'เด็กหญิงฐิติมา โฮมแพน' }
+    ];
+
+    const presetRoom1_13 = [
+      { no: 1, name: 'เด็กชายกฤษกร วงศ์ทองเหนือ' },
+      { no: 2, name: 'เด็กชายกิตติชัย เพชรคง' },
+      { no: 3, name: 'เด็กชายจักรภพ สิริแก้วนึก' },
+      { no: 4, name: 'เด็กชายจิรเดช สิมมะลา' },
+      { no: 5, name: 'เด็กชายญาณวุฒิ คะเณนา' },
+      { no: 6, name: 'เด็กชายณัฐฐากร เมฆกกตาล' },
+      { no: 7, name: 'เด็กชายธนกฤต เชื้ออุ่น' },
+      { no: 8, name: 'เด็กชายธนทรัพย์ สิงสี' },
+      { no: 9, name: 'เด็กชายธัฐชัย จ้อยนุแสง' },
+      { no: 10, name: 'เด็กชายธารา จันทร์พิทักษ์' },
+      { no: 11, name: 'เด็กชายนราวิชญ์ ปานะไพ' },
+      { no: 12, name: 'เด็กชายปฐมรักษ์ สว่างศรีสมบัติ' },
+      { no: 13, name: 'เด็กชายประกาศิต กุลสุวรรณ' },
+      { no: 14, name: 'เด็กชายปุณณธัช สุวรรณ' },
+      { no: 15, name: 'เด็กชายพีระพงษ์ สายหล้า' },
+      { no: 16, name: 'เด็กชายเพชรพชร แก้วกาหลง' },
+      { no: 17, name: 'เด็กชายสิริรัฐฐากร ศักดิ์ศรี' },
+      { no: 18, name: 'เด็กชายอซิฮั่ง แช่ชิ้ว' },
+      { no: 19, name: 'เด็กชายอนาวิน พลเยี่ยม' },
+      { no: 20, name: 'เด็กชายอิศรายุทธ สงคง' },
+      { no: 21, name: 'เด็กชายเอกภพ พลเยี่ยม' },
+      { no: 22, name: 'เด็กหญิงกาญจนา ยาวุธ' },
+      { no: 23, name: 'เด็กหญิงโชติกา บัวจุม' },
+      { no: 24, name: 'เด็กหญิงฌาลิศา อาจสุโพธิ์' },
+      { no: 25, name: 'เด็กหญิงธนัตพร ประเสริฐสังข์' },
+      { no: 26, name: 'เด็กหญิงนลินญา สุวรรณไตร' },
+      { no: 27, name: 'เด็กหญิงนาราภัทร ไพรสว่าง' },
+      { no: 28, name: 'เด็กหญิงปฐพี ทรหาญ' },
+      { no: 29, name: 'เด็กหญิงปฐมพร พลเยี่ยม' },
+      { no: 30, name: 'เด็กหญิงปวริตา งามผิวเหลือง' },
+      { no: 31, name: 'เด็กหญิงพรรรธน์ชญมน พิมพ์จันทร์' },
+      { no: 32, name: 'เด็กหญิงภัทรานิษฐ์ รัตนวงศ์' },
+      { no: 33, name: 'เด็กหญิงโยฐิตา แดงจันติ๊บ' },
+      { no: 34, name: 'เด็กหญิงรรรรภัฏสิตา ตาลทองพลเยี่ยม' },
+      { no: 35, name: 'เด็กหญิงวิรินทร์ทิรา เหมือนริต' },
+      { no: 36, name: 'เด็กหญิงศุภสุตา อาสาคุณ' }
+    ];
+
+    const orderedRoom4_1Names = [
+      "นายจิระวัฒน์ ทศกร",
+      "นายติณณ์ เกื้อหนองขุ่น",
+      "นายตุลธร เพชรสุทธิ์",
+      "นายทีปกร เนินแสง",
+      "นายธนพล พลาโส",
+      "นายธนพล มนตรีโพธิ์",
+      "เด็กชายนรากานต์ มาศรักษา",
+      "นายนวพล ศิริสุวิชา",
+      "นายบุญญ์บริบูรณ์ พลวี",
+      "นายปรัชญา ชินทะวัน",
+      "นายเป็นหนึ่ง ชลสาร",
+      "นายพชรพล กุมผัน",
+      "นายภณวัจน์ ซอยรัมย์",
+      "นายภาสวีส์ พลเยี่ยม",
+      "นายภูสิทธิ์ ตรีโอษฐ์",
+      "นายวรัญญู ทองวงษ์",
+      "นายศักรินทร์ วรรณสุทธิ์",
+      "นายสิรวิทย์ ประดับพันธ์",
+      "นายอาณาวิน ศรีอำพล",
+      "นายเอกวิทย์ อยู่ไพร",
+      "นางสาวกนกวรรณ เมืองพิน",
+      "นางสาวกนอร มีชัย",
+      "นางสาวจิดาภา คำแดงไสย",
+      "นางสาวจีรนันท์ แวงวรรณ",
+      "นางสาวชลดา บุตรพรม",
+      "นางสาวณิชานันท์ แวงวรรณ",
+      "นางสาวธารารัตน์ จูนิพัทธ์",
+      "นางสาวธิดาวรรณ ฤทธิขันธ์",
+      "นางสาวปภัสรา แสงกล้า",
+      "นางสาวปภากานต์ นพคุณ",
+      "นางสาวพิมพ์ชนก ชายสวัสดิ์",
+      "นางสาวภคพร พิมพ์หอม",
+      "นางสาวภัทรวดี ทับบุญ",
+      "นางสาววรัญญา น้อยศรี",
+      "นางสาววริศรา ปรีชาเจริญกิจ",
+      "นางสาวศิริวดี โชติแสง",
+      "นางสาวสิริวรรณ ดาวงศ์กลาง",
+      "นางสาวสุพิชญา นุ่นนาแซง",
+      "นางสาวอภิญญา แสงรีย์",
+      "นางสาวอุมารินทร์ พลเยี่ยม"
+    ];
+
+    const presetRoom4_1 = orderedRoom4_1Names.map((name, idx) => ({
+      no: idx + 1,
+      name
+    }));
+
+    function callGas(action, payload) {
+      return new Promise((resolve, reject) => {
+        if (window.google && google.script && google.script.run) {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))));
+
+          if (action === 'verifyStaff') {
+            runner.verifyStaffCode(payload.code);
+            return;
+          }
+          if (action === 'saveAttendance') {
+            runner.saveAttendance(
+              payload.room,
+              payload.dateVal,
+              payload.period,
+              payload.staffCode,
+              payload.studentData
+            );
+            return;
+          }
+        }
+
+        fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, ...payload })
+        })
+          .then(async res => {
+            const text = await res.text();
+            try {
+              return JSON.parse(text);
+            } catch (_) {
+              return { ok: res.ok, message: text };
+            }
+          })
+          .then(data => {
+            if (data && data.error) {
+              reject(new Error(data.error));
+            } else {
+              resolve(data);
+            }
+          })
+          .catch(err => {
+            reject(new Error('เชื่อมต่อ Web App ไม่สำเร็จ: ' + err.message));
+          });
+      });
+    }
+
+    function initPeriods() {
+      const grid = document.getElementById('periodGrid');
+      grid.innerHTML = '';
+      for (let p = 1; p <= 8; p++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'period-btn' + (p === currentPeriod ? ' active' : '');
+        btn.innerText = 'คาบ ' + p;
+        btn.onclick = () => selectPeriod(p);
+        grid.appendChild(btn);
+      }
+      updateSaveButtonLabel();
+    }
+
+    function updateSaveButtonLabel() {
+      const saveBtn = document.getElementById('saveBtn');
+      if (saveBtn && !saveBtn.disabled) {
+        const roomLabel = currentRoom === '4/1' ? 'ห้อง 4/1 (พี่)' : `ห้อง ${currentRoom}`;
+        saveBtn.innerText = `บันทึกข้อมูลลงชีท (${roomLabel} · คาบ ${currentPeriod})`;
+      }
+    }
+
+    function selectPeriod(p) {
+      currentPeriod = p;
+      initPeriods();
+    }
+
+    function handleStaffTyping() {
+      const code = document.getElementById('staffCodeInput').value.trim();
+      const el = document.getElementById('staffStatus');
+      verifiedStaffName = '';
+
+      if (!code) {
+        el.className = 'staff-status';
+        el.innerText = 'ยังไม่ได้ยืนยันรหัสพี่คนเช็ค';
+        return;
+      }
+      if (staffMap[code]) {
+        verifiedStaffName = staffMap[code];
+        el.className = 'staff-status ok';
+        el.innerText = 'ผู้ลงชื่อวันนี้: ' + verifiedStaffName;
+      } else {
+        el.className = 'staff-status err';
+        el.innerText = 'ยังไม่พบรหัสในรายชื่อเริ่มต้น (กด "ตรวจสอบรหัส" เพื่อเช็กกับชีท)';
+      }
+    }
+
+    async function checkStaff() {
+      const code = document.getElementById('staffCodeInput').value.trim();
+      const el = document.getElementById('staffStatus');
+      verifiedStaffName = '';
+
+      if (!code) {
+        el.className = 'staff-status err';
+        el.innerText = 'กรุณากรอกรหัสพี่คนเช็คก่อน';
+        return;
+      }
+      if (staffMap[code]) {
+        verifiedStaffName = staffMap[code];
+        el.className = 'staff-status ok';
+        el.innerText = 'ผู้ลงชื่อวันนี้: ' + verifiedStaffName;
+        return;
+      }
+
+      el.className = 'staff-status';
+      el.innerText = 'กำลังตรวจสอบรหัส...';
+
+      try {
+        const res = await callGas('verifyStaff', { code });
+        if (res && res.valid) {
+          verifiedStaffName = res.name || code;
+          el.className = 'staff-status ok';
+          el.innerText = 'ผู้ลงชื่อวันนี้: ' + verifiedStaffName;
+        } else {
+          el.className = 'staff-status err';
+          el.innerText = (res && res.message) || 'รหัสไม่ถูกต้อง';
+        }
+      } catch (err) {
+        el.className = 'staff-status err';
+        el.innerText = err.message;
+      }
+    }
+
+    document.getElementById('checkDate').valueAsDate = new Date();
+    initPeriods();
+    loadStudents('1/10');
+
+    function selectRoom(room) {
+      currentRoom = room;
+      document.getElementById('btn-1-10').classList.toggle('active', room === '1/10');
+      document.getElementById('btn-1-13').classList.toggle('active', room === '1/13');
+      document.getElementById('btn-4-1').classList.toggle('active', room === '4/1');
+      updateSaveButtonLabel();
+      loadStudents(room);
+    }
+
+    function loadStudents(room) {
+      let source = presetRoom1_10;
+      if (room === '1/13') source = presetRoom1_13;
+      else if (room === '4/1') source = presetRoom4_1;
+
+      studentData = source.map(s => ({ ...s, status: 'มาปกติ' }));
+
+      document.getElementById('listSectionTitle').innerText =
+        room === '4/1' ? 'เช็คชื่อพี่ (ห้อง 4/1)' : `เช็คชื่อห้อง ${room}`;
+      document.getElementById('listSectionSub').innerText = `ทั้งหมด ${studentData.length} คน`;
+
+      renderList();
+    }
+
+    function updateSummary() {
+      let normal = 0, skip = 0, leave = 0, late = 0;
+      studentData.forEach(s => {
+        if (s.status === 'โดด') skip++;
+        else if (s.status === 'ลา') leave++;
+        else if (s.status === 'มาสาย') late++;
+        else normal++;
+      });
+      document.getElementById('count-normal').innerText = normal;
+      document.getElementById('count-skip').innerText = skip;
+      document.getElementById('count-leave').innerText = leave;
+      document.getElementById('count-late').innerText = late;
+    }
+
+    function renderList() {
+      const listDiv = document.getElementById('studentList');
+      const saveBar = document.getElementById('saveBar');
+
+      listDiv.innerHTML = '';
+      studentData.forEach((s, index) => {
+        const card = document.createElement('div');
+        card.className = 'student-card ' + (s.status !== 'มาปกติ' ? 'card-' + s.status : '');
+        card.id = 'card-' + index;
+
+        card.innerHTML = `
+          <div class="student-info">
+            <span class="student-name">${s.no}. ${s.name}</span>
+            <span class="status-badge" id="badge-${index}">${s.status}</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="status-btn ${s.status === 'โดด' ? 'selected-โดด' : ''}" onclick="toggleStatus(${index}, 'โดด')">โดด</button>
+            <button type="button" class="status-btn ${s.status === 'ลา' ? 'selected-ลา' : ''}" onclick="toggleStatus(${index}, 'ลา')">ลา</button>
+            <button type="button" class="status-btn ${s.status === 'มาสาย' ? 'selected-มาสาย' : ''}" onclick="toggleStatus(${index}, 'มาสาย')">มาสาย</button>
+          </div>
+        `;
+        listDiv.appendChild(card);
+      });
+
+      updateSummary();
+      saveBar.style.display = 'block';
+    }
+
+    function toggleStatus(index, selectedStatus) {
+      studentData[index].status =
+        studentData[index].status === selectedStatus ? 'มาปกติ' : selectedStatus;
+      renderList();
+    }
+
+    async function submitData() {
+      const dateVal = document.getElementById('checkDate').value;
+      const staffCode = document.getElementById('staffCodeInput').value.trim();
+
+      if (!dateVal) {
+        alert('กรุณาเลือกวันที่ก่อนบันทึก');
+        return;
+      }
+      if (!staffCode) {
+        alert('กรุณากรอกรหัสพี่คนเช็คก่อนบันทึกลงชีท');
+        document.getElementById('staffCodeInput').focus();
+        return;
+      }
+
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.innerText = 'กำลังตรวจสอบและบันทึก...';
+
+      try {
+        const res = await callGas('saveAttendance', {
+          room: currentRoom,
+          dateVal,
+          period: currentPeriod,
+          staffCode,
+          studentData
+        });
+        const msg = typeof res === 'string'
+          ? res
+          : (res && res.message) || 'บันทึกข้อมูลเรียบร้อยแล้ว';
+        alert(msg);
+        studentData.forEach(s => (s.status = 'มาปกติ'));
+        renderList();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        saveBtn.disabled = false;
+        updateSaveButtonLabel();
+      }
+    }
+  </script>
+</body>
+</html>
